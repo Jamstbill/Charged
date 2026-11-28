@@ -1,0 +1,115 @@
+{% liquid
+  assign featured_collection = section.settings.collection
+  if featured_collection == blank
+    assign featured_collection = collections.all
+  endif
+  assign nav_menu = section.settings.menu
+  assign footer_menu = section.settings.footer_menu
+%}
+
+{{ 'charged-homepage.css' | asset_url | stylesheet_tag }}
+
+<div class="charged-home" id="top">
+  <div class="charged-announcement">{{ section.settings.announcement | escape }}</div>
+  <header class="charged-nav">
+    <a class="charged-brand" href="{{ routes.root_url }}" aria-label="Charged home"><span class="charged-bolt">ϟ</span>CHARGED</a>
+    <nav class="charged-navlinks" aria-label="Main navigation">
+      {% if nav_menu != blank %}
+        {% for link in nav_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+      {% else %}
+        <a href="#shop">Shop batteries</a><a href="#brands">Brands</a><a href="#reviews">Why Charged</a><a href="#help">Help</a>
+      {% endif %}
+    </nav>
+    <form class="charged-search" action="{{ routes.search_url }}" method="get" role="search"><span aria-hidden="true">⌕</span><input type="search" name="q" placeholder="Search batteries, brands…" aria-label="Search batteries and brands"><input type="hidden" name="type" value="product"></form>
+    <div class="charged-navtools"><a href="{{ routes.account_url }}" aria-label="Account">♙</a><a href="{{ routes.cart_url }}" aria-label="Shopping cart">♧<span class="charged-cart-count">{{ cart.item_count }}</span></a></div>
+    <details class="charged-mobile-menu"><summary aria-label="Open menu">☰</summary><div>{% if nav_menu != blank %}{% for link in nav_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}{% else %}<a href="#shop">Shop batteries</a><a href="#brands">Brands</a><a href="#reviews">Why Charged</a><a href="#help">Help</a>{% endif %}<a href="{{ routes.cart_url }}">Cart ({{ cart.item_count }})</a></div></details>
+  </header>
+
+  <section class="charged-hero">
+    <div class="charged-hero-inner">
+      <div class="charged-hero-copy"><div class="charged-eyebrow"><i></i>{{ section.settings.hero_eyebrow | escape }}</div>
+        <h1>{{ section.settings.hero_heading | escape }}<br><span>{{ section.settings.hero_highlight | escape }}</span></h1>
+        <p>{{ section.settings.hero_copy | escape }}</p>
+        <div class="charged-cta-row"><a class="charged-btn" href="#shop">Shop batteries&nbsp; →</a><a class="charged-btn charged-btn-outline" href="#brands">Explore brands</a></div>
+        <div class="charged-hero-note">✓ Expert-picked power &nbsp; ✓ Fast UK delivery &nbsp; ✓ Here when you need us</div>
+      </div>
+      <div class="charged-hero-visual"><div class="charged-orbit"></div>
+        {% if section.settings.hero_image != blank %}<img class="charged-hero-pack" src="{{ section.settings.hero_image | image_url: width: 700 }}" alt="{{ section.settings.hero_image.alt | escape }}" width="350" height="440" fetchpriority="high">
+        {% else %}<img class="charged-hero-pack" src="{{ '03-trailspark-lifepo4.svg' | asset_url }}" alt="Featured battery" width="250" height="320" fetchpriority="high">{% endif %}
+        <div class="charged-float-card charged-float-one"><img src="{{ '07-pocketvolt-usbc-cell.svg' | asset_url }}" alt="" width="44" height="48"><div>Small size<small>Everyday reliable power</small></div></div>
+        <div class="charged-float-card charged-float-two"><img src="{{ '08-powerforge-tool-battery.svg' | asset_url }}" alt="" width="44" height="48"><div>Big power<small>Ready for the hard jobs</small></div></div>
+        <div class="charged-sticker"><b>100%</b> POWER<br>YOUR WAY</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="charged-trustbar"><div class="charged-trust-inner"><div><b>✓</b> Carefully selected batteries</div><div><b>↗</b> Fast, reliable UK delivery</div><div><b>♧</b> Helpful battery experts</div><div><b>↻</b> Easy returns, no fuss</div></div></div>
+
+  <section class="charged-section" id="shop"><div class="charged-section-head"><div><div class="charged-kicker">Power picks</div><h2>{{ section.settings.products_heading | escape }}</h2></div><p>Reliable power for the everyday and the out-of-the-ordinary.</p><a class="charged-text-link" href="{{ featured_collection.url }}">Shop all batteries&nbsp; →</a></div>
+    <div class="charged-product-grid">
+      {% if featured_collection != blank and featured_collection.products_count > 0 %}
+        {% for product in featured_collection.products limit: section.settings.products_to_show %}
+          <article class="charged-product-card"><a class="charged-product-image" href="{{ product.url }}">
+            {% if forloop.first %}<span class="charged-pill">{{ section.settings.product_badge | escape }}</span>{% endif %}
+            {% if product.featured_image %}<img src="{{ product.featured_image | image_url: width: 520 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" width="260" height="238" loading="lazy">
+            {% else %}<img src="{{ '01-volttrail-li-ion-cell.svg' | asset_url }}" alt="{{ product.title | escape }}" width="260" height="238" loading="lazy">{% endif %}
+          </a><div class="charged-product-info"><div class="charged-rating" aria-label="Featured product">★★★★★ <span>{{ section.settings.rating_label | escape }}</span></div><h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3><div class="charged-spec">{{ product.type | default: product.vendor | escape }}</div><div class="charged-buyline"><span class="charged-price">{{ product.price | money }}</span>
+            {% if product.available %}<form method="post" action="{{ routes.cart_add_url }}"><input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}"><input type="hidden" name="quantity" value="1"><button class="charged-quick-add" type="submit" aria-label="Add {{ product.title | escape }} to cart">+</button></form>{% else %}<span class="charged-sold-out">Sold out</span>{% endif %}
+          </div></div></article>
+        {% endfor %}
+      {% else %}<p class="charged-empty">Add products to your featured collection to show them here.</p>{% endif %}
+    </div>
+  </section>
+
+  <section class="charged-brand-section" id="brands"><div class="charged-brands"><div class="charged-brand-head"><div class="charged-kicker">Good company</div><h2>{{ section.settings.brands_heading | escape }}</h2><p>Trusted names and fresh discoveries, all in one place.</p></div><div class="charged-brand-row">
+    {% assign brand_names = section.settings.brand_names | split: '|' %}{% for brand in brand_names limit: 5 %}<div class="charged-brand-tile">{{ brand | strip | escape }}</div>{% endfor %}
+  </div></div></section>
+
+  <section class="charged-feature-band" id="help"><div class="charged-feature-inner"><div><div class="charged-kicker">The right fit matters</div><h2>{{ section.settings.finder_heading | escape }}</h2><p>{{ section.settings.finder_copy | escape }}</p><a class="charged-btn" href="{{ section.settings.finder_link | default: routes.search_url }}">Find your battery&nbsp; →</a></div><div class="charged-feature-mark" aria-hidden="true">ϟ</div></div></section>
+
+  <section class="charged-testimonials" id="reviews"><div class="charged-test-inner"><div class="charged-test-head"><div><div class="charged-kicker">Charged customers</div><h2>{{ section.settings.reviews_heading | escape }}</h2></div><p>Rated 4.9 out of 5 by customers who keep coming back.</p></div><div class="charged-review-grid">
+    {% for block in section.blocks %}{% if block.type == 'review' %}<article class="charged-review" {{ block.shopify_attributes }}><div class="charged-stars" aria-label="5 out of 5 stars">★★★★★</div><blockquote>“{{ block.settings.quote | escape }}”</blockquote><div class="charged-reviewer"><div class="charged-avatar">{{ block.settings.initials | escape }}</div><div><strong>{{ block.settings.name | escape }}</strong><small>Verified customer{% if block.settings.location != blank %} · {{ block.settings.location | escape }}{% endif %}</small></div></div></article>{% endif %}{% endfor %}
+  </div></div></section>
+
+  <footer class="charged-footer"><div class="charged-footer-main"><div><a class="charged-brand charged-footer-brand" href="{{ routes.root_url }}"><span class="charged-bolt">ϟ</span>CHARGED</a><p class="charged-footer-blurb">{{ section.settings.footer_blurb | escape }}</p><div class="charged-social"><a href="{{ section.settings.instagram_url | default: '#' }}" aria-label="Instagram">ig</a><a href="{{ section.settings.facebook_url | default: '#' }}" aria-label="Facebook">f</a><a href="{{ section.settings.linkedin_url | default: '#' }}" aria-label="LinkedIn">in</a></div></div>
+    <div class="charged-footer-col"><h3>Shop</h3><a href="{{ featured_collection.url }}">All batteries</a><a href="{{ featured_collection.url }}">Rechargeable</a><a href="{{ featured_collection.url }}">Power banks</a><a href="{{ featured_collection.url }}">Solar &amp; backup</a></div>
+    <div class="charged-footer-col"><h3>Need a hand?</h3><a href="{{ section.settings.finder_link | default: routes.search_url }}">Battery finder</a>{% if footer_menu != blank %}{% for link in footer_menu.links limit: 4 %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}{% else %}<a href="{{ routes.root_url }}pages/contact">Contact our team</a><a href="{{ routes.root_url }}pages/faq">FAQs</a>{% endif %}</div>
+    <div class="charged-footer-col"><h3>About Charged</h3><a href="#brands">Our brands</a><a href="#reviews">Customer reviews</a><a href="{{ routes.root_url }}pages/about">Our story</a></div>
+  </div><div class="charged-footer-bottom"><span>© {{ 'now' | date: '%Y' }} CHARGED. Power for everything.</span><div>{% for policy in shop.policies %}<a href="{{ policy.url }}">{{ policy.title }}</a>{% endfor %}</div><span>🇬🇧 &nbsp; United Kingdom · {{ cart.currency.iso_code | default: shop.currency }}</span></div></footer>
+</div>
+
+{% schema %}
+{
+  "name": "Charged homepage",
+  "tag": "section",
+  "class": "charged-home-section",
+  "settings": [
+    {"type":"text","id":"announcement","label":"Announcement","default":"Free delivery on orders over £50 · Power your day, the Charged way"},
+    {"type":"link_list","id":"menu","label":"Main menu"},
+    {"type":"link_list","id":"footer_menu","label":"Help menu"},
+    {"type":"text","id":"hero_eyebrow","label":"Hero eyebrow","default":"Find your power"},
+    {"type":"text","id":"hero_heading","label":"Hero heading","default":"Power for everything."},
+    {"type":"text","id":"hero_highlight","label":"Hero heading highlight","default":"Ready when you are."},
+    {"type":"textarea","id":"hero_copy","label":"Hero copy","default":"From everyday essentials to serious backup power, find the battery that keeps your world moving."},
+    {"type":"image_picker","id":"hero_image","label":"Hero image"},
+    {"type":"collection","id":"collection","label":"Featured collection"},
+    {"type":"text","id":"products_heading","label":"Products heading","default":"Featured batteries"},
+    {"type":"range","id":"products_to_show","label":"Products to show","min":4,"max":8,"step":1,"default":4},
+    {"type":"text","id":"product_badge","label":"First product badge","default":"Power pick"},
+    {"type":"text","id":"rating_label","label":"Rating note","default":"Customer favourite"},
+    {"type":"text","id":"brands_heading","label":"Brands heading","default":"Brands worth powering up with"},
+    {"type":"text","id":"brand_names","label":"Brand names (separate with |)","default":"VOLTTRAIL|EverCharge|TRAILSPARK|AEROCELL|POWERFORGE"},
+    {"type":"text","id":"finder_heading","label":"Battery finder heading","default":"Not sure which battery you need?"},
+    {"type":"textarea","id":"finder_copy","label":"Battery finder text","default":"Match the size, chemistry and voltage with confidence. Our quick guide makes finding the right power simple."},
+    {"type":"url","id":"finder_link","label":"Battery finder link"},
+    {"type":"text","id":"reviews_heading","label":"Reviews heading","default":"Good words. Great power."},
+    {"type":"textarea","id":"footer_blurb","label":"Footer text","default":"Good batteries. Clear advice. Power for whatever comes next."},
+    {"type":"url","id":"instagram_url","label":"Instagram URL"},
+    {"type":"url","id":"facebook_url","label":"Facebook URL"},
+    {"type":"url","id":"linkedin_url","label":"LinkedIn URL"}
+  ],
+  "blocks": [{"type":"review","name":"Customer review","settings":[{"type":"textarea","id":"quote","label":"Review","default":"Clear descriptions, fair prices, and helpful service from start to finish."},{"type":"text","id":"name","label":"Name","default":"Charged customer"},{"type":"text","id":"initials","label":"Initials","default":"CC"},{"type":"text","id":"location","label":"Location","default":"United Kingdom"}]}],
+  "max_blocks": 3,
+  "presets": [{"name":"Charged homepage","blocks":[{"type":"review","settings":{"quote":"Found the exact battery I needed in about two minutes. It arrived quickly and my camera is back in action.","name":"Jamie M.","initials":"JM","location":"London"}},{"type":"review","settings":{"quote":"Clear descriptions, fair prices, and someone actually helped me check compatibility before I ordered.","name":"Sam R.","initials":"SR","location":"Bristol"}},{"type":"review","settings":{"quote":"The rechargeable set has been brilliant for our home. Great service from start to finish.","name":"Alex L.","initials":"AL","location":"Manchester"}}]}]
+}
+{% endschema %}
